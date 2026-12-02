@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { addRiskCheck, getRiskCheck, runPriceCheck, toInput, updateRiskCheck } from '../../api/riskChecks.js'
+import { addRiskCheck, getRiskCheck, runPriceCheck, runTextCheck, toInput, updateRiskCheck } from '../../api/riskChecks.js'
 import PriceCheckBox from './PriceCheckBox.jsx'
 import './riskchecks.css'
 
@@ -20,6 +20,10 @@ export default function RiskCheckForm() {
   const [price, setPrice] = useState(null)
   const [priceError, setPriceError] = useState('')
   const [checking, setChecking] = useState(false)
+  const [advertText, setAdvertText] = useState('')
+  const [textResult, setTextResult] = useState(null)
+  const [textError, setTextError] = useState('')
+  const [checkingText, setCheckingText] = useState(false)
 
   useEffect(() => {
     if (!editing) return
@@ -60,6 +64,35 @@ export default function RiskCheckForm() {
       ...form,
       riskScore: Math.max(Number(form.riskScore) || 0, price.suggestedScore),
       flags: alreadyThere ? flags : (flags ? `${price.flag}; ${flags}` : price.flag).slice(0, 500),
+    })
+  }
+
+  // TEXT CHECK (RSC-32): scan the pasted advert text for scam phrases
+  async function checkText() {
+    setTextResult(null)
+    setTextError('')
+    if (!advertText.trim()) {
+      setTextError('Paste the advert text first.')
+      return
+    }
+    setCheckingText(true)
+    try {
+      setTextResult(await runTextCheck(advertText))
+    } catch (e) {
+      setTextError(e.message)
+    } finally {
+      setCheckingText(false)
+    }
+  }
+
+  // Puts the text-check score in the form and adds the matched phrases to the flags
+  function applyTextSuggestion() {
+    const flags = form.flags.trim()
+    const alreadyThere = flags.includes(textResult.flag)
+    setForm({
+      ...form,
+      riskScore: Math.max(Number(form.riskScore) || 0, textResult.suggestedScore),
+      flags: alreadyThere ? flags : (flags ? `${textResult.flag}; ${flags}` : textResult.flag).slice(0, 500),
     })
   }
 
@@ -112,6 +145,35 @@ export default function RiskCheckForm() {
             <button className="btn" type="button" onClick={applySuggestion} style={{ marginTop: '0.5rem' }}>
               Use suggested score ({price.suggestedScore}) and add the finding to Flags
             </button>
+          </div>
+        )}
+
+        <div className="full">
+          <label htmlFor="advertText">Advert text (optional – for the scam-phrase check)</label>
+          <textarea id="advertText" rows="3" value={advertText}
+            onChange={(e) => { setAdvertText(e.target.value); setTextResult(null); setTextError('') }}
+            placeholder="Paste the rental advert here, then click Check text." />
+          <button className="btn secondary" type="button" onClick={checkText} disabled={checkingText} style={{ marginTop: '0.5rem' }}>
+            {checkingText ? 'Checking…' : 'Check text for scam phrases'}
+          </button>
+          <span className="hint">Looks for phrases common in scams, like asking for a deposit before a viewing.</span>
+        </div>
+
+        {textError && <div className="full message error">{textError}</div>}
+        {textResult && (
+          <div className="full price-box">
+            <h3>Text check</h3>
+            {textResult.matchedPhrases.length > 0 ? (
+              <>
+                <p>Found {textResult.matchedPhrases.length} scam phrase(s): {textResult.matchedPhrases.join('; ')}</p>
+                <p>Suggested score: {textResult.suggestedScore}</p>
+                <button className="btn" type="button" onClick={applyTextSuggestion}>
+                  Use suggested score ({textResult.suggestedScore}) and add the finding to Flags
+                </button>
+              </>
+            ) : (
+              <p>No known scam phrases found in the text.</p>
+            )}
           </div>
         )}
 
