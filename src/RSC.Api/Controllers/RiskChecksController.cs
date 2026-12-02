@@ -57,6 +57,16 @@ public class RiskChecksController : ControllerBase
         return TextCheck.Scan(input?.Text);
     }
 
+    /// <summary>
+    /// PHOTO CHECK (RSC-33): checks a photo URL or hash against the list of photos reused in scams.
+    /// Example: POST /api/riskchecks/photocheck  body: { "photoReference": "..." }
+    /// </summary>
+    [HttpPost("photocheck")]
+    public ActionResult<PhotoCheckResult> RunPhotoCheck([FromBody] PhotoCheckInput input)
+    {
+        return PhotoCheck.Check(input?.PhotoReference);
+    }
+
     [HttpGet("{id:int}")]
     public ActionResult<RiskCheck> Find(int id)
     {
