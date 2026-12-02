@@ -1,3 +1,5 @@
+import { authFetch } from '../login/auth.js'
+
 // All calls to the Risk checks Web API (src/RSC.Api/Controllers/RiskChecksController.cs).
 const BASE = '/api/riskchecks'
 
@@ -15,7 +17,7 @@ async function readError(res) {
 }
 
 async function send(url, options = {}) {
-  const res = await fetch(url, {
+  const res = await authFetch(url, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   })
