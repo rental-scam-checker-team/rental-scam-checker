@@ -47,6 +47,16 @@ public class RiskChecksController : ControllerBase
         return result;
     }
 
+    /// <summary>
+    /// TEXT CHECK (RSC-32): scans advert text for known scam phrases and suggests a score.
+    /// Example: POST /api/riskchecks/textcheck  body: { "text": "..." }
+    /// </summary>
+    [HttpPost("textcheck")]
+    public ActionResult<TextCheckResult> RunTextCheck([FromBody] TextCheckInput input)
+    {
+        return TextCheck.Scan(input?.Text);
+    }
+
     [HttpGet("{id:int}")]
     public ActionResult<RiskCheck> Find(int id)
     {

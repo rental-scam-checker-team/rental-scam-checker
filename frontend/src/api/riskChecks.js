@@ -59,6 +59,11 @@ export function runPriceCheck(listingId) {
   return send(`${BASE}/pricecheck/${listingId}`)
 }
 
+// TEXT CHECK (RSC-32): scans advert text for known scam phrases and suggests a score
+export function runTextCheck(text) {
+  return send(`${BASE}/textcheck`, { method: 'POST', body: JSON.stringify({ text }) })
+}
+
 // Published safety tips (Ambika's API), most important first
 export async function getPublishedTips() {
   const res = await fetch('/api/safetytips?isPublished=true')
