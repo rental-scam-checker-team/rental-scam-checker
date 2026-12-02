@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { addRiskCheck, getRiskCheck, runPriceCheck, runTextCheck, toInput, updateRiskCheck } from '../../api/riskChecks.js'
+import { addRiskCheck, getRiskCheck, runPhotoCheck, runPriceCheck, runTextCheck, toInput, updateRiskCheck } from '../../api/riskChecks.js'
 import PriceCheckBox from './PriceCheckBox.jsx'
 import './riskchecks.css'
 
@@ -24,6 +24,10 @@ export default function RiskCheckForm() {
   const [textResult, setTextResult] = useState(null)
   const [textError, setTextError] = useState('')
   const [checkingText, setCheckingText] = useState(false)
+  const [photoRef, setPhotoRef] = useState('')
+  const [photo, setPhoto] = useState(null)
+  const [photoError, setPhotoError] = useState('')
+  const [checkingPhoto, setCheckingPhoto] = useState(false)
 
   useEffect(() => {
     if (!editing) return
@@ -93,6 +97,34 @@ export default function RiskCheckForm() {
       ...form,
       riskScore: Math.max(Number(form.riskScore) || 0, textResult.suggestedScore),
       flags: alreadyThere ? flags : (flags ? `${textResult.flag}; ${flags}` : textResult.flag).slice(0, 500),
+    })
+  }
+
+  // PHOTO CHECK (RSC-33): check a photo URL or hash against the reused-photo list
+  async function checkPhoto() {
+    setPhoto(null)
+    setPhotoError('')
+    if (!photoRef.trim()) {
+      setPhotoError('Enter a photo URL or hash first.')
+      return
+    }
+    setCheckingPhoto(true)
+    try {
+      setPhoto(await runPhotoCheck(photoRef))
+    } catch (e) {
+      setPhotoError(e.message)
+    } finally {
+      setCheckingPhoto(false)
+    }
+  }
+
+  function applyPhotoSuggestion() {
+    const flags = form.flags.trim()
+    const alreadyThere = flags.includes(photo.flag)
+    setForm({
+      ...form,
+      riskScore: Math.max(Number(form.riskScore) || 0, photo.suggestedScore),
+      flags: alreadyThere ? flags : (flags ? `${photo.flag}; ${flags}` : photo.flag).slice(0, 500),
     })
   }
 
@@ -173,6 +205,30 @@ export default function RiskCheckForm() {
               </>
             ) : (
               <p>No known scam phrases found in the text.</p>
+            )}
+          </div>
+        )}
+
+        <div className="full">
+          <label htmlFor="photoRef">Photo URL or hash (optional – for the photo reuse check)</label>
+          <input id="photoRef" value={photoRef}
+            onChange={(e) => { setPhotoRef(e.target.value); setPhoto(null); setPhotoError('') }}
+            placeholder="Paste the advert's photo URL, then click Check photo." />
+          <button className="btn secondary" type="button" onClick={checkPhoto} disabled={checkingPhoto} style={{ marginTop: '0.5rem' }}>
+            {checkingPhoto ? 'Checking…' : 'Check photo for reuse'}
+          </button>
+          <span className="hint">Checks whether the photo has been reported as reused in other scam adverts.</span>
+        </div>
+
+        {photoError && <div className="full message error">{photoError}</div>}
+        {photo && (
+          <div className="full price-box">
+            <h3>Photo check</h3>
+            <p>{photo.flag}</p>
+            {photo.isReused && (
+              <button className="btn" type="button" onClick={applyPhotoSuggestion}>
+                Use suggested score ({photo.suggestedScore}) and add the finding to Flags
+              </button>
             )}
           </div>
         )}

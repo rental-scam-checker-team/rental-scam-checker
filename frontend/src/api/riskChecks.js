@@ -64,6 +64,11 @@ export function runTextCheck(text) {
   return send(`${BASE}/textcheck`, { method: 'POST', body: JSON.stringify({ text }) })
 }
 
+// PHOTO CHECK (RSC-33): checks a photo URL or hash against the known reused-photo list
+export function runPhotoCheck(photoReference) {
+  return send(`${BASE}/photocheck`, { method: 'POST', body: JSON.stringify({ photoReference }) })
+}
+
 // Published safety tips (Ambika's API), most important first
 export async function getPublishedTips() {
   const res = await fetch('/api/safetytips?isPublished=true')
