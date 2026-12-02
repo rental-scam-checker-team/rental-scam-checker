@@ -1,3 +1,4 @@
+import { authFetch } from '../login/auth.js'
 
 // Calls to the Price Benchmarks Web API.
 // The API runs on http://localhost:5024.
@@ -47,7 +48,7 @@ export function filterPriceBenchmarks(filters) {
 
 // Send Add and Update requests.
 const send = (url, method, benchmark) =>
-  fetch(url, {
+  authFetch(url, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(benchmark),
@@ -63,4 +64,4 @@ export const updatePriceBenchmark = (id, benchmark) =>
 
 // Delete a benchmark.
 export const deletePriceBenchmark = (id) =>
-  fetch(`${API}/${id}`, { method: 'DELETE' }).then(handle)
+  authFetch(`${API}/${id}`, { method: 'DELETE' }).then(handle)

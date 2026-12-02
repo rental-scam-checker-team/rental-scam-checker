@@ -1,3 +1,5 @@
+import { authFetch } from '../login/auth.js'
+
 // Calls to the Listings Web API (owner: Aman Paudel).
 // The API runs on http://localhost:5024 when started with: dotnet run --project src/RSC.Api
 const API = (import.meta.env.VITE_API_URL ?? 'http://localhost:5024') + '/api/listings'
@@ -27,7 +29,7 @@ export function filterListings(filters) {
 }
 
 const send = (url, method, listing) =>
-  fetch(url, {
+  authFetch(url, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(listing),
@@ -37,4 +39,4 @@ export const addListing = (listing) => send(API, 'POST', listing)
 
 export const updateListing = (id, listing) => send(`${API}/${id}`, 'PUT', listing)
 
-export const deleteListing = (id) => fetch(`${API}/${id}`, { method: 'DELETE' }).then(handle)
+export const deleteListing = (id) => authFetch(`${API}/${id}`, { method: 'DELETE' }).then(handle)

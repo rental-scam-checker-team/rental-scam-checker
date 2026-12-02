@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './SafetyTipsPage.css'
+import { authFetch } from '../login/auth.js'
 
 const API_URL = 'http://localhost:5024/api/safetytips'
 const CATEGORIES = ['Payment', 'Contact', 'Price', 'Contract', 'Viewing']
@@ -68,11 +69,13 @@ function SafetyTipsPage() {
   async function saveTip(event) {
     event.preventDefault()
 
-    const response = await fetch(editingId ? `${API_URL}/${editingId}` : API_URL, {
+    const response = await authFetch(editingId ? `${API_URL}/${editingId}` : API_URL, {
       method: editingId ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
     })
+
+    if (response.status === 401) return
 
     if (response.status === 400) {
       setError(await response.text())
@@ -109,7 +112,7 @@ function SafetyTipsPage() {
   async function deleteTip(tip) {
     if (!window.confirm(`Delete "${tip.title}"?`)) return
 
-    await fetch(`${API_URL}/${tip.tipId}`, { method: 'DELETE' })
+    await authFetch(`${API_URL}/${tip.tipId}`, { method: 'DELETE' })
     setMessage('Tip deleted.')
     loadTips()
   }

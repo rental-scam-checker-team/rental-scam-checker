@@ -16,7 +16,14 @@ public class AuthController : ControllerBase
         if (admin == null)
             return Unauthorized(new { error = "Wrong username or password." });
 
-        return Ok(new { adminId = admin.AdminId, username = admin.Username });
+        return Ok(new { adminId = admin.AdminId, username = admin.Username, token = AdminTokens.Issue() });
+    }
+
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        AdminTokens.Remove(ApiLock.ReadToken(Request.Headers.Authorization));
+        return NoContent();
     }
 }
 
