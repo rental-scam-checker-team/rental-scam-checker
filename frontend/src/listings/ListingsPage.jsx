@@ -151,6 +151,7 @@ export default function ListingsPage() {
       {listings.length === 0 ? (
         !error && !message && <div className="card">No listings yet. Add a listing to get started.</div>
       ) : (
+        <div className="ls-table-wrap">
         <table className="ls-table">
           <thead>
             <tr>
@@ -177,6 +178,7 @@ export default function ListingsPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   )

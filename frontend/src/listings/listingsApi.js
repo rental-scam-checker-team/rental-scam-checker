@@ -1,6 +1,8 @@
 // Calls to the Listings Web API (owner: Aman Paudel).
-// The API runs on http://localhost:5024 when started with: dotnet run --project src/RSC.Api
-const API = (import.meta.env.VITE_API_URL ?? 'http://localhost:5024') + '/api/listings'
+// Calls go to /api, and Vite's proxy (vite.config.js) sends them on to the API on http://localhost:5024.
+// This is the same way the login and risk check pages call the API, so the browser never blocks the request.
+// Start the API first with: dotnet run --project src/RSC.Api
+const API = (import.meta.env.VITE_API_URL ?? '') + '/api/listings'
 
 // Reads the answer from the API. If the API sent an error, throw its message
 // so the page can show it to the user.

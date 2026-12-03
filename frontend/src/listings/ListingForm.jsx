@@ -47,7 +47,14 @@ export default function ListingForm({ listing, cities, onSaved, onCancel }) {
         <h1>{editing ? `Edit listing ${listing.listingId}` : 'Add a listing'}</h1>
       </div>
 
-      {error && <div className="message error">{error}</div>}
+      {/* Valid() sends all messages in one text, so show each message on its own line */}
+      {error && (
+        <div className="message error">
+          <ul className="ls-errors">
+            {error.split(/(?<=\.)\s+(?=[A-Z])/).map((msg) => <li key={msg}>{msg}</li>)}
+          </ul>
+        </div>
+      )}
 
       <form className="card ls-form" onSubmit={save} noValidate>
         <div className="full">

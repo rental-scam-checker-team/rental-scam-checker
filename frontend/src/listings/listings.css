@@ -13,7 +13,8 @@
 .ls-find { display: flex; gap: 0.5rem; align-items: end; margin-bottom: 1rem; max-width: 320px; }
 .ls-find > div { flex: 1; }
 
-/* Table of listings */
+/* Table of listings. On a narrow screen only the table scrolls sideways, not the whole page. */
+.ls-table-wrap { overflow-x: auto; }
 .ls-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .ls-table th, .ls-table td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }
 .ls-table th { background: #eef1f5; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
@@ -32,6 +33,9 @@
 .ls-form .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; }
 .ls-form .check input { width: auto; }
 .ls-form .buttons { grid-column: 1 / -1; display: flex; gap: 0.75rem; }
+
+/* One error message per line */
+.ls-errors { margin: 0; padding-left: 1.2rem; }
 
 @media (max-width: 760px) {
   .ls-filters, .ls-form { grid-template-columns: 1fr; }
